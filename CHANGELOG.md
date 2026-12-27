@@ -1,3 +1,11 @@
+## 0.15.0 —— 适配 DSH 0.4（2026-12-27）
+
+- **DSH 0.4 兼容**：0.4 把 Cordis 的 timer 服务改名 `std:timer`，旧 `inject: ['timer']` 会让插件永远 pending。插件按运行时版本注入 `std:timer`（0.4+）或 `timer`（0.2/0.3），继续由 Cordis 的 timer 服务提供 `ctx.timeout`，因此 0.2 / 0.3 / 0.4 都能激活。
+- **错误原因**：`turn/end` 的 `reason.error` 在 0.4 带 `status` / `code`（正文里不再有 `402:` 前缀），`summarizeTurnReason` 现在会取出失败号或错误码，不再一律显示「未知原因」。
+- **兼容范围**：`SUPPORT_CEILING` → `0.5.0-0`；`package.json` 的 `engines.dsh` 与 `dsh.compatibility.dsh` 同步为 `>=0.2.0-rc.2 <0.5.0-0`。设置页模型目录沿用 0.14.7 的 `remote.models.catalog()` 优先 / `remote.session.modelCatalog()` 回退。
+- **测试**：新增 0.4.0-rc.1 判定为支持与 timer 服务选择的兼容用例，`inject` 断言覆盖迁移后的 timer 服务；断言总数同步为 2196。
+- 实测（DSH 0.4.0-rc.1，隔离 profile）：启动无 warning，私聊回合经 `sessionController.create` → `agent.followup` → `whenIdle` 返回模型正文，`qqbot` 工具在 Agent 回合内可调用；旧版 0.2 / 0.3 行为未在本轮重测。
+
 ## 0.14.7 —— 修复 DSH 0.3 下设置页整块空白（模型目录接口变更）（2026-12-15）
 
 - **修复插件详情页配置区不加载内容（用户可感知）**：DSH 0.2.3 / 0.3 把模型目录从

@@ -46,7 +46,7 @@ node test/run-all.mjs
 - 用 `@param {X} deps.foo` 这类**限定名**时，父参数必须保持 `@param {object} deps`；
   把它换成 `Record<string, any>` 会报 TS8032（「限定名不能没有前导的 @param {object}」）
 
-## 2. 测试（52 个套件 / 2193 项）
+## 2. 测试（52 个套件 / 2196 项）
 
 ```sh
 node test/run-all.mjs      # 一键全量（套件失败会自动重试一次，重试通过会标注）
@@ -74,7 +74,7 @@ npm test                   # 同上
 | `test-sticker.mjs` | 100 | 表情包图库：目录扫描 / sha1 增量索引（touch 不重打标、改内容只重打一张、改名与换系列按 sha1 认领标签）/ 坏索引自愈 / 搜索与挑图 / 发送目标判定 / 状态与重建路由 / 配置契约 / GIF 首帧转码与兼容模式（含假 .gif 按真实内容发） |
 | `test-imagegen.mjs` | 30 | 生图重试 / 轮询 / 响应解析；本地图片白名单必须解符号链接（软链指向白名单外一律拒） |
 | `test-session-id.mjs` | 5 | 会话 id 回退 |
-| `test-compat.mjs` | 14 | 运行时兼容自检 |
+| `test-compat.mjs` | 18 | 运行时兼容自检 |
 | `test-update-check.mjs` | 19 | 上游新版本提示：range 判断、同版本/更旧不提示、不兼容标记、失败静默、缓存与开关、registry 回退、失败只缓存 5 分钟 |
 | `test-history.mjs` | 20 | 聊天记录鉴权与定向 |
 | `test-proactive-wiring.mjs` | 23 | 主动发言接线与人格：依赖键名对账、缺依赖启动即告警、`soul:persona` 只取人格段、求值降级、agent 传给宿主、表情包接线与隐式引导 |
@@ -682,9 +682,9 @@ realpath 后比边界）、内容（`shared/secret-scan.js` 扫凭证/私钥/卡
 
 ## 12. 兼容性
 
-- **DSH 版本**：要求 `>= 0.2.0-rc.2 < 0.4.0`。插件启动时读实际版本并判定，日志形如
-  `[dsh-qq-bot] 运行于 DSH 0.2.1-rc.3（在声明支持范围 0.2.0-rc.2 <= v < 0.4.0-0 内）`；`qqbot status` 的 `runtime` 字段给同一结论。
-  支持范围只维护 `lib/shared/compat.js` 的 `SUPPORT_FLOOR` / `SUPPORT_CEILING`，DSH 出新版本不用改代码。识别失败或超范围只提示，不影响收发消息。
+- **DSH 版本**：要求 `>= 0.2.0-rc.2 < 0.5.0`（0.4.0-rc.1 实测通过）。插件启动时读实际版本并判定，日志形如
+  `[dsh-qq-bot] 运行于 DSH 0.4.0-rc.1（在声明支持范围 0.2.0-rc.2 <= v < 0.5.0-0 内）`；`qqbot status` 的 `runtime` 字段给同一结论。
+  支持范围只维护 `lib/shared/compat.js` 的 `SUPPORT_FLOOR` / `SUPPORT_CEILING`；DSH 0.4 起 timer 服务改名 `std:timer`，插件按运行时版本注入 `std:timer`（0.4+）或 `timer`（0.2/0.3）。识别失败或超范围只提示，不影响收发消息。
 - **Web 路由鉴权（0.2.2-rc.2+）**：DSH 移除了 `connection.browserAuth`，具名路由默认 `auth: 'required'` 并在准入后把 Peer 作为 handler 第三参传入；插件路由识别 Peer 即放行，老版本回退到 `browserAuth.isAuthenticated`，两者都取不到时按原策略降级/拒绝。
 - **工具注册与闸门（0.8.0 起）**：注册先 `ctx.get('tools')`，未就绪用 `ctx.inject(['tools'], …)` 动态挂载；闸门走 `agent.ctx.get('tools').guard(…)`，取不到才回退 `agent.ctx.tools`。`tools` 仍是可选服务：没有它插件照常收发消息，只是少几个模型工具。
 - **旧会话不会被删**：旧版本建的 QQ 会话可能绑在别的工作区。插件检测到 `belongs to "…"` 时**不动旧会话**（历史完整保留），改用工作区限定的 id（`qqbot-group-<群号>-ws<6位哈希>`）新建一条，重试一次即成功，日志写明。

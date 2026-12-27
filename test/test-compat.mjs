@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   parseVersion, compareVersions, judgeCompatibility, detectDshVersion,
-  compatibilityInfo, describeCompatibility, SUPPORT_FLOOR, SUPPORT_CEILING,
+  compatibilityInfo, describeCompatibility, timerServiceFor, SUPPORT_FLOOR, SUPPORT_CEILING,
 } from '../lib/shared/compat.js';
 
 let pass = 0;
@@ -29,8 +29,12 @@ check('0.3.0-rc.2 与 0.3.0 判定为支持',
   dsh03rc.checked === true && dsh03rc.supported === true
     && dsh03.checked === true && dsh03.supported === true,
   JSON.stringify({ rc: dsh03rc, stable: dsh03 }));
-const tooHigh = judgeCompatibility('0.4.0');
-check('0.4.0 判定为超范围', tooHigh.checked === true && tooHigh.supported === false);
+const dsh04 = judgeCompatibility('0.4.0-rc.1');
+check('0.4.0-rc.1 判定为支持', dsh04.checked === true && dsh04.supported === true, JSON.stringify(dsh04));
+const tooHigh = judgeCompatibility('0.5.0');
+check('0.5.0 判定为超范围', tooHigh.checked === true && tooHigh.supported === false);
+check('0.3.0 注入旧版 timer 服务', timerServiceFor('0.3.0') === 'timer', timerServiceFor('0.3.0'));
+check('0.4.0-rc.1 注入 std:timer 服务', timerServiceFor('0.4.0-rc.1') === 'std:timer', timerServiceFor('0.4.0-rc.1'));
 const tooLow = judgeCompatibility('0.1.6');
 check('0.1.6 判定为超范围', tooLow.checked === true && tooLow.supported === false);
 const unknown = judgeCompatibility(null);

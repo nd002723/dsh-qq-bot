@@ -314,8 +314,10 @@ try {
   // 设置页字段的组装结果在 config.js 里（index.js 不转出它）。
   const configMod = await import(pathToFileURL(path.join(PKG_ROOT, 'lib', 'config.js')).href);
   check('模块导出了 name/inject/apply', mod.name === 'dsh-qq-bot' && Array.isArray(mod.inject) && typeof mod.apply === 'function');
-  check('inject 声明了 subprocess/sessionController/timer',
-    mod.inject.includes('subprocess') && mod.inject.includes('sessionController') && mod.inject.includes('timer'));
+  check('inject 声明了 subprocess/sessionController，并保留 timer 服务（0.4 注入 std:timer）',
+    mod.inject.includes('subprocess') && mod.inject.includes('sessionController')
+      && (mod.inject.includes('std:timer') || mod.inject.includes('timer'))
+      && !(mod.inject.includes('timer') && mod.inject.includes('std:timer')));
   check('inject 声明了 attachments/llm（图片视觉依赖）',
     mod.inject.includes('attachments') && mod.inject.includes('llm'));
 
