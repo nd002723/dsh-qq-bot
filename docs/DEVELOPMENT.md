@@ -627,7 +627,7 @@ realpath 后比边界）、内容（`shared/secret-scan.js` 扫凭证/私钥/卡
 | `lib/transport/onebot-adapter.mjs` | 兼容入口（一行 import 到 `adapters/onebot11.mjs`） |
 | **公共层** | |
 | `lib/shared/http.js` | HTTP 传输机制：直连 / CONNECT 代理隧道 / 超时 / 体积上限（判定在 `valve/network/policy.js`） |
-| `lib/shared/compat.js` | DSH 版本兼容自检（只维护两个常量） |
+| `lib/shared/compat.js` | DSH 版本兼容自检（只维护两个常量；按运行时版本选择 `timer` / `std:timer` 注入名） |
 | `lib/shared/imagemeta.js` | 图像元信息：扩展名 ↔ mediaType、按真实内容嗅探格式（不信扩展名） |
 | `lib/shared/gif.js` | GIF 解码（纯 JS）：调色板 / 透明索引 / 隔行 / 局部帧合成，第 N 帧 → RGBA，首帧 → PNG |
 | `lib/shared/png.js` | 手写 PNG 编码器（RGBA / 8bit / 无滤波，只用 `zlib.deflateRawSync`） |
